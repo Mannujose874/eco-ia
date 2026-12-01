@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.idea/
+
+# Jar oficial de Minecraft, no es parte del codigo del proyecto
+server.jar
+
+# Datos de partida generados al jugar (no es codigo fuente)
+progreso.json
+
+# Logs/datos del servidor de Minecraft si se llega a montar en esta carpeta
+logs/
+world/
+eula.txt
+server.properties
