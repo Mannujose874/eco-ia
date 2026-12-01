@@ -8,6 +8,8 @@ Conecta a ECO con un servidor real de Minecraft (Java Edition):
   3) Los convierte en las MISMAS acciones del prototipo y se los pasa a ECO.
   4) ECO responde en el chat del juego usando RCON (comando /tellraw).
   5) Si escribes "eco" en el chat, platica contigo (módulo conversacion.py).
+  6) Si escribes "eco cambia de motor", alterna entre el motor de reglas
+     y el árbol entrenado (lo mismo que la tecla M en main.py).
 
 Ejecuta:  python puente.py            (con el servidor encendido)
           python puente.py --consola  (sin RCON: las respuestas salen en la terminal)
@@ -136,6 +138,12 @@ def procesar(eco, conversacion, chat, evento):
         print(f"{dato:24} {eco.ultima_reaccion:13} amistad {antes} -> {eco.amistad} ({eco.nivel})")
         chat.decir(mensaje, eco.nivel)
     elif tipo == "chat" and "eco" in dato.lower():
+        if "motor" in dato.lower():
+            # Comando especial: alterna el motor de decisión (equivale a la tecla M)
+            nuevo_motor = eco.cambiar_motor()
+            print(f"Chat: {dato!r:30} -> motor cambiado a '{nuevo_motor}'")
+            chat.decir(f"Listo, ahora decido con el motor: {nuevo_motor}.", eco.nivel)
+            return
         # El jugador le habla a ECO en el chat: conversación
         respuesta = conversacion.responder(dato)
         print(f"Chat: {dato!r:30} -> {eco.ultima_reaccion}")
@@ -150,7 +158,8 @@ def main():
     chat = Chat(modo_consola)
 
     print(f"ECO escuchando a {JUGADOR} en {ruta}")
-    print(f"Amistad actual: {eco.amistad}/100 ({eco.nivel}). Ctrl+C para salir.\n")
+    print(f"Amistad actual: {eco.amistad}/100 ({eco.nivel}). Motor: {eco.motor}. Ctrl+C para salir.")
+    print("Di 'eco cambia de motor' en el chat para alternar entre reglas y árbol entrenado.\n")
     chat.decir(eco.saludo(), eco.nivel)
 
     try:

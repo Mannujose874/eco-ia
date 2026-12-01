@@ -82,6 +82,8 @@ Los ejemplos de entrenamiento se generan con todas las combinaciones posibles de
 
 Presiona **M** en la ventana de Pygame para alternar entre los dos; arriba a la izquierda se ve cual esta activo. El cambio lo maneja `motor.py`, que expone una sola funcion `decidir()` usada por `asistente.py` — ni el resto de la interfaz ni el puente con Minecraft necesitan saber cual de los dos esta decidiendo.
 
+**Dentro de Minecraft** no hay tecla que presionar, asi que el cambio es por chat: escribe **`eco cambia de motor`** y ECO te confirma cual quedo activo (`puente.py` reconoce esa frase antes de mandarla a `conversacion.py`).
+
 Para ver el arbol entrenado dibujado (util para la presentacion):
 
 ```
