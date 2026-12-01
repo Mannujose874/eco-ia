@@ -40,11 +40,11 @@ def contar_recientes(historial):
     return Counter(entrada["tipo"] for entrada in ultimas)
 
 
-def decidir_reaccion(nombre_accion, nivel, historial):
+def arbol_de_decision(tipo, nivel, malas, muertes):
     """
-    ÁRBOL DE DECISIÓN.
-    Recibe la acción, el nivel de relación y el historial (antes de esta acción).
-    Devuelve (reaccion, puntos_finales).
+    ÁRBOL DE DECISIÓN puro: solo las caracteristicas, sin tocar el historial.
+    Recibe el tipo de acción, el nivel de relación y cuántas acciones malas
+    y muertes hay entre las recientes. Devuelve el nombre de la reacción.
 
     ¿Qué tipo de acción es?
     ├── Positiva
@@ -59,29 +59,48 @@ def decidir_reaccion(nombre_accion, nivel, historial):
     │   ├── ¿Ya murió 2+ veces hace poco?       -> "burla" (castigo extra -5)
     │   └── En otro caso                        -> "muerte"
     └── Neutral                                 -> "neutral"
+
+    Separado de decidir_reaccion() para poder reusarlo como generador de
+    ejemplos de entrenamiento del árbol entrenado (ver arbol_entrenado.py).
     """
-    tipo, puntos = clasificar(nombre_accion)
+    if tipo == "positiva":
+        if malas >= 3:
+            return "desconfianza"
+        if nivel == "hostil":
+            return "sorpresa"
+        return "aprobacion"
+
+    if tipo == "negativa":
+        if malas >= 2:
+            return "desprecio"
+        if nivel == "amistoso":
+            return "decepcion"
+        return "enojo"
+
+    if tipo == "muerte":
+        if muertes >= 2:
+            return "burla"
+        return "muerte"
+
+    return "neutral"
+
+
+def aplicar_modificador(reaccion, puntos_base):
+    """Ajusta los puntos base según la reacción (desconfianza, desprecio y burla castigan extra)."""
+    if reaccion == "desconfianza":
+        return puntos_base // 2
+    if reaccion in ("desprecio", "burla"):
+        return puntos_base - 5
+    return puntos_base
+
+
+def decidir_reaccion(nombre_accion, nivel, historial):
+    """Motor de reglas: clasifica, mira el historial reciente y aplica el árbol de decisión."""
+    tipo, puntos_base = clasificar(nombre_accion)
     recientes = contar_recientes(historial)
     malas = recientes["negativa"]
     muertes = recientes["muerte"]
 
-    if tipo == "positiva":
-        if malas >= 3:
-            return "desconfianza", puntos // 2
-        if nivel == "hostil":
-            return "sorpresa", puntos
-        return "aprobacion", puntos
-
-    if tipo == "negativa":
-        if malas >= 2:
-            return "desprecio", puntos - 5
-        if nivel == "amistoso":
-            return "decepcion", puntos
-        return "enojo", puntos
-
-    if tipo == "muerte":
-        if muertes >= 2:
-            return "burla", puntos - 5
-        return "muerte", puntos
-
-    return "neutral", 0
+    reaccion = arbol_de_decision(tipo, nivel, malas, muertes)
+    puntos = aplicar_modificador(reaccion, puntos_base)
+    return reaccion, puntos

@@ -10,6 +10,7 @@ from collections import Counter
 
 import almacenamiento
 import evaluador
+import motor as motores
 import personalidad
 
 
@@ -18,15 +19,21 @@ class Asistente:
         self.amistad, self.historial = almacenamiento.cargar(personalidad.AMISTAD_INICIAL)
         self.mensaje = personalidad.SALUDOS[self.nivel]
         self.ultima_reaccion = None
+        self.motor = "reglas"
 
     @property
     def nivel(self):
         return personalidad.obtener_nivel(self.amistad)
 
+    def cambiar_motor(self):
+        """Alterna entre el motor de reglas y el arbol entrenado. Devuelve el nuevo motor."""
+        self.motor = motores.siguiente(self.motor)
+        return self.motor
+
     def procesar(self, accion):
         """Recibe una acción del jugador y devuelve lo que dice ECO."""
         tipo, _ = evaluador.clasificar(accion)
-        reaccion, puntos = evaluador.decidir_reaccion(accion, self.nivel, self.historial)
+        reaccion, puntos = motores.decidir(self.motor, accion, self.nivel, self.historial)
 
         self.amistad = personalidad.limitar(self.amistad + puntos)
         self.mensaje = personalidad.elegir_dialogo(reaccion)

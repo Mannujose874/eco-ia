@@ -7,6 +7,7 @@ Ejecuta:  python main.py
 - ECO reacciona, cambia su amistad, su color y su cara.
 - Escribe abajo y presiona Enter para platicar con ECO.
 - Tecla F5: reiniciar la partida.
+- Tecla M: cambiar entre el motor de reglas y el árbol entrenado (sklearn).
 """
 
 import math
@@ -142,6 +143,8 @@ def main():
                     texto_chat = ""
                 elif evento.key == pygame.K_F5:
                     eco.reiniciar()
+                elif evento.key == pygame.K_m:
+                    eco.cambiar_motor()
 
         dibujar_pantalla(pantalla, eco, botones, tiempo, mouse, f_titulo, f_normal, f_chica, texto_chat)
         pygame.display.flip()
@@ -154,6 +157,7 @@ def dibujar_pantalla(pantalla, eco, botones, tiempo, mouse, f_titulo, f_normal, 
 
     pantalla.blit(f_titulo.render("ECO", True, color), (40, 28))
     pantalla.blit(f_chica.render("Asistente de comportamiento adaptativo", True, TEXTO_SUAVE), (100, 36))
+    pantalla.blit(f_chica.render(f"Motor: {eco.motor}  (M para cambiar)", True, TEXTO_SUAVE), (100, 56))
     pantalla.blit(f_normal.render("Acciones del jugador", True, TEXTO), (610, 46))
 
     # Orbe y globo de diálogo
@@ -195,7 +199,7 @@ def dibujar_pantalla(pantalla, eco, botones, tiempo, mouse, f_titulo, f_normal, 
 
     for boton in botones:
         boton.dibujar(pantalla, f_normal, f_chica, mouse)
-    pantalla.blit(f_chica.render("F5: reiniciar partida", True, TEXTO_SUAVE), (610, 600))
+    pantalla.blit(f_chica.render("F5: reiniciar partida   M: cambiar motor", True, TEXTO_SUAVE), (610, 600))
 
     # Caja de chat
     caja = pygame.Rect(40, 630, 930, 44)

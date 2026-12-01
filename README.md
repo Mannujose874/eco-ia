@@ -5,19 +5,22 @@ Prototipo en Python de la IA compañera para el mod de Minecraft: **ECO observa 
 ## Cómo ejecutarlo
 
 ```
-pip install pygame
+pip install pygame scikit-learn matplotlib
 python main.py
 ```
 
 - Haz clic en una acción (derecha) para simular lo que hace el jugador.
 - Escribe en la caja de abajo y presiona **Enter** para platicar con ECO.
 - **F5** reinicia la partida. El progreso se guarda solo en `progreso.json`.
+- **M** cambia entre el motor de reglas y el árbol entrenado (ver abajo).
 
 ## Módulos
 
 | Archivo | Módulo | Qué hace |
 |---|---|---|
-| `evaluador.py` | Evaluador de acciones | Clasifica la acción y decide la reacción con el árbol de decisión |
+| `evaluador.py` | Evaluador de acciones | Clasifica la acción y decide la reacción con el árbol de decisión escrito a mano |
+| `arbol_entrenado.py` | Árbol entrenado (sklearn) | Un `DecisionTreeClassifier` que aprende la misma decisión a partir de ejemplos |
+| `motor.py` | Selector de motor | Elige entre los dos motores anteriores; ambos devuelven lo mismo |
 | `personalidad.py` | Sistema de personalidad | Amistad 0–100, 4 niveles de relación, diálogos |
 | `conversacion.py` | Conversación | Entiende lo que le escribes y responde según tu historial |
 | `asistente.py` | Asistente ECO | Une el flujo completo |
@@ -66,9 +69,30 @@ Así, un jugador que se equivoca una vez no recibe el mismo trato que uno que ha
 
 **4. Selección de diálogo.** Cada reacción tiene varias frases y `random.choice` elige una, para que ECO no repita siempre lo mismo.
 
+## Dos motores de decisión (y como cambiar entre ellos)
+
+ECO puede decidir sus reacciones de dos formas distintas, sin cambiar nada más del programa:
+
+| Motor | Archivo | Como decide |
+|---|---|---|
+| **Reglas** (el de arriba) | `evaluador.py` | If/else escritos a mano por el equipo |
+| **Entrenado** | `arbol_entrenado.py` | Un `DecisionTreeClassifier` de **scikit-learn** que aprendio la decision a partir de ejemplos |
+
+Los ejemplos de entrenamiento se generan con todas las combinaciones posibles de (tipo de accion, nivel de relacion, acciones malas recientes, muertes recientes), etiquetadas usando el propio arbol de reglas. Por eso, al inicio, el arbol entrenado reproduce exactamente la misma politica — es el mismo arbol de decision, visto desde dos tecnologias distintas (reglas fijas vs. modelo aprendido).
+
+Presiona **M** en la ventana de Pygame para alternar entre los dos; arriba a la izquierda se ve cual esta activo. El cambio lo maneja `motor.py`, que expone una sola funcion `decidir()` usada por `asistente.py` — ni el resto de la interfaz ni el puente con Minecraft necesitan saber cual de los dos esta decidiendo.
+
+Para ver el arbol entrenado dibujado (util para la presentacion):
+
+```
+python arbol_entrenado.py
+```
+
+Esto imprime el arbol en texto y guarda `arbol_entrenado.png`.
+
 ## Librerías
 
-Pygame (interfaz), random (diálogos), json (guardar), datetime (fecha de cada acción), collections.Counter (frecuencia de acciones).
+Pygame (interfaz), random (diálogos), json (guardar), datetime (fecha de cada acción), collections.Counter (frecuencia de acciones), scikit-learn (árbol de decisión entrenado), matplotlib (dibujar ese árbol).
 
 ---
 
