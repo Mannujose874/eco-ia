@@ -126,6 +126,7 @@ def main():
 
     while True:
         tiempo += reloj.tick(60) / 1000
+        voz.actualizar()
         mouse = pygame.mouse.get_pos()
 
         for evento in pygame.event.get():

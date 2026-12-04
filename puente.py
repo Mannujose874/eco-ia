@@ -130,7 +130,10 @@ def seguir_registro(ruta):
         if os.path.getsize(ruta) < archivo.tell():  # el servidor creó un registro nuevo
             archivo.close()
             archivo = open(ruta, encoding="utf-8", errors="replace")
-        time.sleep(0.3)
+        # "alimenta" la voz mientras espera, si no nunca avanza (ver voz.py)
+        for _ in range(6):
+            voz.actualizar()
+            time.sleep(0.05)
 
 
 def procesar(eco, conversacion, chat, evento):

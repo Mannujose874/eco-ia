@@ -100,7 +100,9 @@ Esto imprime el arbol en texto y guarda `arbol_entrenado.png`.
 
 ## Voz
 
-`voz.py` usa **pyttsx3** (el motor de voz de Windows, SAPI) para que ECO diga en voz alta cada reacción y cada respuesta del chat. Si hay una voz en español instalada en el sistema la usa automáticamente; si no, usa la que venga por defecto. Las frases se dicen desde un hilo aparte para no congelar la ventana, y se encolan una por una para que no se encimen dos a la vez.
+`voz.py` usa **pyttsx3** (el motor de voz de Windows, SAPI) para que ECO diga en voz alta cada reacción y cada respuesta del chat. Si hay una voz en español instalada en el sistema la usa automáticamente; si no, usa la que venga por defecto.
+
+El motor de voz se crea **una sola vez** y se "alimenta" llamando a `voz.actualizar()` en cada vuelta del bucle principal (de `main.py` o de `puente.py`), en vez de bloquear la ventana esperando a que termine de hablar. Esto no es solo estilo: crear el motor de voz repetidas veces (aunque sea en hilos nuevos cada vez) se queda mudo después de un par de frases en Windows — es un bug conocido de pyttsx3 con SAPI5. Con un solo motor de verdad no hay motores repetidos que se puedan quedar mudos.
 
 Tecla **V** la prende o apaga en cualquier momento (se ve el estado junto al del motor, arriba a la izquierda).
 
