@@ -86,6 +86,10 @@ Presiona **M** en la ventana de Pygame para alternar entre los dos; arriba a la 
 
 **Dentro de Minecraft** no hay tecla que presionar, asi que el cambio es por chat: escribe **`eco cambia de motor`** y ECO te confirma cual quedo activo (`puente.py` reconoce esa frase antes de mandarla a `conversacion.py`).
 
+## Voz dentro de Minecraft
+
+`puente.py` tambien hace que ECO diga sus reacciones y respuestas en voz alta (por las bocinas de la computadora donde corre el puente, no dentro del juego en si — Minecraft no tiene forma de reproducir audio por si solo). Escribe **`eco cambia de voz`** en el chat para prenderla o apagarla.
+
 Para ver el arbol entrenado dibujado (util para la presentacion):
 
 ```

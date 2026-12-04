@@ -10,6 +10,8 @@ Conecta a ECO con un servidor real de Minecraft (Java Edition):
   5) Si escribes "eco" en el chat, platica contigo (módulo conversacion.py).
   6) Si escribes "eco cambia de motor", alterna entre el motor de reglas
      y el árbol entrenado (lo mismo que la tecla M en main.py).
+  7) ECO también dice sus respuestas en voz alta (voz.py). Si escribes
+     "eco cambia de voz", la prende o apaga (lo mismo que la tecla V).
 
 Ejecuta:  python puente.py            (con el servidor encendido)
           python puente.py --consola  (sin RCON: las respuestas salen en la terminal)
@@ -21,6 +23,7 @@ import re
 import sys
 import time
 
+import voz
 from asistente import Asistente
 from conversacion import Conversacion
 
@@ -137,6 +140,7 @@ def procesar(eco, conversacion, chat, evento):
         mensaje = eco.procesar(dato)
         print(f"{dato:24} {eco.ultima_reaccion:13} amistad {antes} -> {eco.amistad} ({eco.nivel})")
         chat.decir(mensaje, eco.nivel)
+        voz.hablar(mensaje)
     elif tipo == "chat" and "eco" in dato.lower():
         if "motor" in dato.lower():
             # Comando especial: alterna el motor de decisión (equivale a la tecla M)
@@ -144,10 +148,19 @@ def procesar(eco, conversacion, chat, evento):
             print(f"Chat: {dato!r:30} -> motor cambiado a '{nuevo_motor}'")
             chat.decir(f"Listo, ahora decido con el motor: {nuevo_motor}.", eco.nivel)
             return
+        if "voz" in dato.lower():
+            # Comando especial: prende o apaga la voz (equivale a la tecla V)
+            activa = voz.alternar()
+            texto = f"Voz {'activada' if activa else 'desactivada'}."
+            print(f"Chat: {dato!r:30} -> {texto}")
+            chat.decir(texto, eco.nivel)
+            voz.hablar(texto)
+            return
         # El jugador le habla a ECO en el chat: conversación
         respuesta = conversacion.responder(dato)
         print(f"Chat: {dato!r:30} -> {eco.ultima_reaccion}")
         chat.decir(respuesta, eco.nivel)
+        voz.hablar(respuesta)
 
 
 def main():
@@ -159,8 +172,10 @@ def main():
 
     print(f"ECO escuchando a {JUGADOR} en {ruta}")
     print(f"Amistad actual: {eco.amistad}/100 ({eco.nivel}). Motor: {eco.motor}. Ctrl+C para salir.")
-    print("Di 'eco cambia de motor' en el chat para alternar entre reglas y árbol entrenado.\n")
+    print("Di 'eco cambia de motor' para alternar entre reglas y árbol entrenado.")
+    print("Di 'eco cambia de voz' para prender o apagar la voz.\n")
     chat.decir(eco.saludo(), eco.nivel)
+    voz.hablar(eco.saludo())
 
     try:
         for linea in seguir_registro(ruta):
