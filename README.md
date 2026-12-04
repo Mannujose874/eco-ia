@@ -5,7 +5,7 @@ Prototipo en Python de la IA compañera para el mod de Minecraft: **ECO observa 
 ## Cómo ejecutarlo
 
 ```
-pip install pygame scikit-learn matplotlib
+pip install pygame scikit-learn matplotlib pyttsx3
 python main.py
 ```
 
@@ -13,6 +13,7 @@ python main.py
 - Escribe en la caja de abajo y presiona **Enter** para platicar con ECO.
 - **F5** reinicia la partida. El progreso se guarda solo en `progreso.json`.
 - **M** cambia entre el motor de reglas y el árbol entrenado (ver abajo).
+- **V** prende o apaga la voz de ECO.
 
 ## Módulos
 
@@ -25,6 +26,7 @@ python main.py
 | `conversacion.py` | Conversación | Entiende lo que le escribes y responde según tu historial |
 | `asistente.py` | Asistente ECO | Une el flujo completo |
 | `almacenamiento.py` | Almacenamiento | Guarda amistad e historial en JSON con fecha/hora |
+| `voz.py` | Voz | Dice en voz alta lo que dice ECO (pyttsx3) |
 | `main.py` | Interfaz | Ventana en Pygame |
 
 ## Flujo
@@ -92,9 +94,15 @@ python arbol_entrenado.py
 
 Esto imprime el arbol en texto y guarda `arbol_entrenado.png`.
 
+## Voz
+
+`voz.py` usa **pyttsx3** (el motor de voz de Windows, SAPI) para que ECO diga en voz alta cada reacción y cada respuesta del chat. Si hay una voz en español instalada en el sistema la usa automáticamente; si no, usa la que venga por defecto. Las frases se dicen desde un hilo aparte para no congelar la ventana, y se encolan una por una para que no se encimen dos a la vez.
+
+Tecla **V** la prende o apaga en cualquier momento (se ve el estado junto al del motor, arriba a la izquierda).
+
 ## Librerías
 
-Pygame (interfaz), random (diálogos), json (guardar), datetime (fecha de cada acción), collections.Counter (frecuencia de acciones), scikit-learn (árbol de decisión entrenado), matplotlib (dibujar ese árbol).
+Pygame (interfaz), random (diálogos), json (guardar), datetime (fecha de cada acción), collections.Counter (frecuencia de acciones), scikit-learn (árbol de decisión entrenado), matplotlib (dibujar ese árbol), pyttsx3 (voz).
 
 ---
 

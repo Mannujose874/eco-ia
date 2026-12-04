@@ -8,6 +8,7 @@ Ejecuta:  python main.py
 - Escribe abajo y presiona Enter para platicar con ECO.
 - Tecla F5: reiniciar la partida.
 - Tecla M: cambiar entre el motor de reglas y el árbol entrenado (sklearn).
+- Tecla V: prender o apagar la voz de ECO.
 """
 
 import math
@@ -15,6 +16,7 @@ import sys
 
 import pygame
 
+import voz
 from asistente import Asistente
 from conversacion import Conversacion
 from evaluador import ACCIONES
@@ -117,6 +119,7 @@ def main():
 
     eco = Asistente()
     conversacion = Conversacion(eco)
+    voz.hablar(eco.mensaje)
     texto_chat = ""
     botones = [Boton(610, 80 + i * 62, 360, 54, accion) for i, accion in enumerate(ACCIONES)]
     tiempo = 0.0
@@ -133,18 +136,23 @@ def main():
                 for boton in botones:
                     if boton.rect.collidepoint(evento.pos):
                         eco.procesar(boton.accion)
+                        voz.hablar(eco.mensaje)
             if evento.type == pygame.TEXTINPUT and len(texto_chat) < 70:
                 texto_chat += evento.text
             if evento.type == pygame.KEYDOWN:
                 if evento.key == pygame.K_BACKSPACE:
                     texto_chat = texto_chat[:-1]
                 elif evento.key in (pygame.K_RETURN, pygame.K_KP_ENTER) and texto_chat.strip():
-                    conversacion.responder(texto_chat)
+                    respuesta = conversacion.responder(texto_chat)
+                    voz.hablar(respuesta)
                     texto_chat = ""
                 elif evento.key == pygame.K_F5:
                     eco.reiniciar()
+                    voz.hablar(eco.mensaje)
                 elif evento.key == pygame.K_m:
                     eco.cambiar_motor()
+                elif evento.key == pygame.K_v:
+                    voz.alternar()
 
         dibujar_pantalla(pantalla, eco, botones, tiempo, mouse, f_titulo, f_normal, f_chica, texto_chat)
         pygame.display.flip()
@@ -157,7 +165,9 @@ def dibujar_pantalla(pantalla, eco, botones, tiempo, mouse, f_titulo, f_normal, 
 
     pantalla.blit(f_titulo.render("ECO", True, color), (40, 28))
     pantalla.blit(f_chica.render("Asistente de comportamiento adaptativo", True, TEXTO_SUAVE), (100, 36))
-    pantalla.blit(f_chica.render(f"Motor: {eco.motor}  (M para cambiar)", True, TEXTO_SUAVE), (100, 56))
+    estado_voz = "encendida" if voz.ACTIVA else "apagada"
+    pantalla.blit(f_chica.render(
+        f"Motor: {eco.motor}  (M para cambiar)   ·   Voz: {estado_voz}  (V)", True, TEXTO_SUAVE), (100, 56))
     pantalla.blit(f_normal.render("Acciones del jugador", True, TEXTO), (610, 46))
 
     # Orbe y globo de diálogo
@@ -199,7 +209,7 @@ def dibujar_pantalla(pantalla, eco, botones, tiempo, mouse, f_titulo, f_normal, 
 
     for boton in botones:
         boton.dibujar(pantalla, f_normal, f_chica, mouse)
-    pantalla.blit(f_chica.render("F5: reiniciar partida   M: cambiar motor", True, TEXTO_SUAVE), (610, 600))
+    pantalla.blit(f_chica.render("F5: reiniciar partida   M: cambiar motor   V: silenciar", True, TEXTO_SUAVE), (610, 600))
 
     # Caja de chat
     caja = pygame.Rect(40, 630, 930, 44)
